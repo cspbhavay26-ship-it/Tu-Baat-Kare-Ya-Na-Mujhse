@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You, My Love</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --lavender: #f3e5f5;
+            --soft-pink: #fce4ec;
+            --deep-purple: #7b2cbf;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fce4ec 0%, #e1beef 50%, #f3e5f5 100%);
+            overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* Animated Background Hearts */
+        .heart-container { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+        .heart { position: absolute; color: #ff85a1; animation: float 5s linear infinite; font-size: 20px; }
+        @keyframes float {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Overlay / Entry Screen */
+        #overlay {
+            position: fixed; inset: 0; background: white;
+            display: flex; justify-content: center; align-items: center; z-index: 100;
+        }
+
+        .glass-loader {
+            text-align: center; padding: 50px; border-radius: 40px;
+            background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(15px);
+            border: 2px solid white; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        #startBtn {
+            background: var(--deep-purple); color: white; border: none;
+            padding: 15px 50px; border-radius: 50px; font-size: 1.2rem;
+            cursor: pointer; box-shadow: 0 5px 15px rgba(123, 44, 191, 0.4);
+            transition: transform 0.3s ease;
+        }
+        #startBtn:hover { transform: scale(1.1); }
+
+        /* Main Content */
+        #main-content { position: relative; z-index: 10; text-align: center; width: 90%; max-width: 500px; display: none; }
+
+        .lyrics {
+            font-size: 2.2rem; color: var(--deep-purple); font-style: italic;
+            margin-bottom: 40px; min-height: 100px; font-weight: 300;
+            text-shadow: 1px 1px 10px rgba(255,255,255,0.8);
+            animation: fadeIn 1.5s ease;
+        }
+
+        .letter-card {
+            background: rgba(255, 255, 255, 0.45); backdrop-filter: blur(20px);
+            padding: 40px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.7);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            opacity: 0; transform: translateY(40px); transition: all 2s ease;
+        }
+
+        .letter-card.visible { opacity: 1; transform: translateY(0); }
+        h2 { font-family: 'Dancing Script', cursive; font-size: 2.5rem; color: var(--deep-purple); margin: 0; }
+        .highlight-text { font-size: 1.3rem; color: #5e17eb; margin: 25px 0; font-weight: 500; }
+        .signature { font-family: 'Dancing Script', cursive; font-size: 2.5rem; color: var(--deep-purple); margin-top: 20px; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="heart-container" id="heartContainer"></div>
+    <div id="player" style="position: absolute; top: -9999px;"></div>
+
+    <div id="overlay">
+        <div class="glass-loader">
+            <h1 style="font-family: 'Dancing Script'; color: var(--deep-purple); font-size: 3rem;">For You...</h1>
+            <p style="color: #9d4edd; margin-bottom: 30px;">I have something to say.</p>
+            <button id="startBtn">Click to Hear My Heart</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div id="lyric-line" class="lyrics"></div>
+
+        <div id="letter" class="letter-card">
+            <h2>To My Dearest,</h2>
+            <p>I’ve been sitting in the silence, and it’s heavy. I’m deeply sorry for anything I did. I never meant to cause this distance.</p>
+            <p class="highlight-text">What was my mistake, my love? What went wrong?</p>
+            <p>I am here, waiting for you to come back home to me.</p>
+            <div class="signature">Always yours.</div>
+        </div>
+    </div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        let player;
+        const lyricsTimeline = [
+            { time: 25.5, text: "Tu baat kare ya na mujhse..." },
+            { time: 29.5, text: "Chahe aankhon ka pegaam na le..." },
+            { time: 33.5, text: "Par ye mat kehna are o pagle..." },
+            { time: 37.5, text: "Mujhe dekh na tu, mera naam na le..." },
+            { time: 42.0, text: "Tujhse mera deen dharam hai, mujhse teri khudai" },
+            { time: 50.0, text: "Tu bole toh ban jaaun main Bulleh Shah saudai" },
+            { time: 58.0, text: "Main bhi naachun manau sohne yaar ko..." },
+            { time: 65.0, text: "Chalun main teri raah Bulleya..." },
+            { time: 71.0, text: "Karun na parwah Bulleya..." },
+            { time: 76.0, text: "" }
+        ];
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '0', width: '0',
+                videoId: '89_3xjS_6m8', 
+                events: { 'onStateChange': onPlayerStateChange }
+            });
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data == YT.PlayerState.PLAYING) {
+                setInterval(updateLyrics, 500);
+                setInterval(createHeart, 400);
+            }
+        }
+
+        function updateLyrics() {
+            const currTime = player.getCurrentTime();
+            lyricsTimeline.forEach(line => {
+                if (currTime >= line.time) {
+                    document.getElementById('lyric-line').innerText = line.text;
+                }
+            });
+            if (currTime > 77) {
+                document.getElementById('letter').classList.add('visible');
+            }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = '🌸';
+            heart.style.left = Math.random() * 100 + 'vw';
+            document.getElementById('heartContainer').appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+
+        document.getElementById('startBtn').addEventListener('click', () => {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            player.seekTo(25);
+            player.playVideo();
+        });
+    </script>
+</body>
+</html>
